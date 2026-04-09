@@ -3,20 +3,36 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: AI Career Development Recommendation Platform API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication operations
+  - name: employees
+    description: Employee management
+  - name: skills
+    description: Skills management
+  - name: recommendations
+    description: AI recommendations
+  - name: courses
+    description: Training courses
+  - name: jobs
+    description: Internal job opportunities
+  - name: analytics
+    description: Dashboard analytics
+  - name: market
+    description: Market trends
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +40,395 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login with email and password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginBody"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current authenticated user
+      responses:
+        "200":
+          description: Current user info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout current user
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /employees:
+    get:
+      operationId: listEmployees
+      tags: [employees]
+      summary: List all employees
+      parameters:
+        - name: department
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: role
+          in: query
+          schema:
+            type: string
+            enum: [employee, hr, admin]
+      responses:
+        "200":
+          description: List of employees
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Employee"
+
+    post:
+      operationId: createEmployee
+      tags: [employees]
+      summary: Create a new employee
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateEmployeeBody"
+      responses:
+        "201":
+          description: Employee created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Employee"
+
+  /employees/{id}:
+    get:
+      operationId: getEmployee
+      tags: [employees]
+      summary: Get an employee by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Employee details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Employee"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+    put:
+      operationId: updateEmployee
+      tags: [employees]
+      summary: Update employee profile
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateEmployeeBody"
+      responses:
+        "200":
+          description: Updated employee
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Employee"
+
+  /employees/{id}/skills:
+    get:
+      operationId: getEmployeeSkills
+      tags: [skills]
+      summary: Get employee skills
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Employee skills
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/EmployeeSkill"
+
+    post:
+      operationId: addEmployeeSkill
+      tags: [skills]
+      summary: Add a skill to an employee
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddSkillBody"
+      responses:
+        "201":
+          description: Skill added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmployeeSkill"
+
+  /employees/{id}/performance:
+    get:
+      operationId: getEmployeePerformance
+      tags: [employees]
+      summary: Get employee performance reviews
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Performance reviews
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PerformanceReview"
+
+  /recommendations/{employeeId}:
+    get:
+      operationId: getRecommendations
+      tags: [recommendations]
+      summary: Get AI-generated recommendations for an employee
+      parameters:
+        - name: employeeId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Personalized recommendations
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecommendationBundle"
+
+  /recommendations/{employeeId}/skill-gap:
+    get:
+      operationId: getSkillGapAnalysis
+      tags: [recommendations]
+      summary: Get skill gap analysis for an employee
+      parameters:
+        - name: employeeId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Skill gap analysis
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SkillGap"
+
+  /courses:
+    get:
+      operationId: listCourses
+      tags: [courses]
+      summary: List all available courses
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: skill
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of courses
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Course"
+
+  /jobs:
+    get:
+      operationId: listJobs
+      tags: [jobs]
+      summary: List internal job opportunities
+      parameters:
+        - name: department
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of internal jobs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/JobOpportunity"
+
+  /analytics/overview:
+    get:
+      operationId: getAnalyticsOverview
+      tags: [analytics]
+      summary: Get high-level analytics dashboard data
+      responses:
+        "200":
+          description: Analytics overview
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalyticsOverview"
+
+  /analytics/skill-gaps:
+    get:
+      operationId: getSkillGapAnalytics
+      tags: [analytics]
+      summary: Get org-wide skill gap analytics
+      responses:
+        "200":
+          description: Skill gap analytics
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SkillGapAnalytic"
+
+  /analytics/department-breakdown:
+    get:
+      operationId: getDepartmentBreakdown
+      tags: [analytics]
+      summary: Get skill distribution by department
+      responses:
+        "200":
+          description: Department breakdown
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DepartmentBreakdown"
+
+  /market/trends:
+    get:
+      operationId: getMarketTrends
+      tags: [market]
+      summary: Get in-demand skills from market trends
+      responses:
+        "200":
+          description: Market trend data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MarketTrend"
+
+  /market/comparison/{employeeId}:
+    get:
+      operationId: getMarketComparison
+      tags: [market]
+      summary: Compare employee skills against market demand
+      parameters:
+        - name: employeeId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Market comparison result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MarketComparison"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +436,508 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required: [error]
+
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+      required: [success]
+
+    LoginBody:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+      required: [email, password]
+
+    AuthResponse:
+      type: object
+      properties:
+        user:
+          $ref: "#/components/schemas/AuthUser"
+        token:
+          type: string
+      required: [user, token]
+
+    AuthUser:
+      type: object
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        name:
+          type: string
+        role:
+          type: string
+          enum: [employee, hr, admin]
+        employeeId:
+          type: integer
+          nullable: true
+      required: [id, email, name, role]
+
+    Employee:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+          nullable: true
+        name:
+          type: string
+        email:
+          type: string
+        department:
+          type: string
+        position:
+          type: string
+        level:
+          type: string
+          enum: [junior, mid, senior, lead, director]
+        yearsOfExperience:
+          type: number
+        careerGoals:
+          type: string
+          nullable: true
+        avatar:
+          type: string
+          nullable: true
+        performanceScore:
+          type: number
+          nullable: true
+        skills:
+          type: array
+          items:
+            $ref: "#/components/schemas/EmployeeSkill"
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required: [id, name, email, department, position, level, yearsOfExperience, createdAt, updatedAt]
+
+    CreateEmployeeBody:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        department:
+          type: string
+        position:
+          type: string
+        level:
+          type: string
+          enum: [junior, mid, senior, lead, director]
+        yearsOfExperience:
+          type: number
+        careerGoals:
+          type: string
+        password:
+          type: string
+        role:
+          type: string
+          enum: [employee, hr, admin]
+      required: [name, email, department, position, level, yearsOfExperience, password, role]
+
+    UpdateEmployeeBody:
+      type: object
+      properties:
+        name:
+          type: string
+        department:
+          type: string
+        position:
+          type: string
+        level:
+          type: string
+          enum: [junior, mid, senior, lead, director]
+        yearsOfExperience:
+          type: number
+        careerGoals:
+          type: string
+
+    EmployeeSkill:
+      type: object
+      properties:
+        id:
+          type: integer
+        employeeId:
+          type: integer
+        skillName:
+          type: string
+        category:
+          type: string
+        proficiency:
+          type: integer
+          minimum: 1
+          maximum: 5
+        yearsUsed:
+          type: number
+      required: [id, employeeId, skillName, category, proficiency]
+
+    AddSkillBody:
+      type: object
+      properties:
+        skillName:
+          type: string
+        category:
+          type: string
+        proficiency:
+          type: integer
+          minimum: 1
+          maximum: 5
+        yearsUsed:
+          type: number
+      required: [skillName, category, proficiency]
+
+    PerformanceReview:
+      type: object
+      properties:
+        id:
+          type: integer
+        employeeId:
+          type: integer
+        reviewDate:
+          type: string
+          format: date-time
+        overallScore:
+          type: number
+          minimum: 0
+          maximum: 5
+        technicalScore:
+          type: number
+          minimum: 0
+          maximum: 5
+        communicationScore:
+          type: number
+          minimum: 0
+          maximum: 5
+        leadershipScore:
+          type: number
+          minimum: 0
+          maximum: 5
+        comments:
+          type: string
+          nullable: true
+        reviewer:
+          type: string
+      required: [id, employeeId, reviewDate, overallScore, technicalScore, communicationScore, leadershipScore, reviewer]
+
+    RecommendationBundle:
+      type: object
+      properties:
+        employeeId:
+          type: integer
+        careerPaths:
+          type: array
+          items:
+            $ref: "#/components/schemas/CareerPathRecommendation"
+        courses:
+          type: array
+          items:
+            $ref: "#/components/schemas/CourseRecommendation"
+        jobs:
+          type: array
+          items:
+            $ref: "#/components/schemas/JobRecommendation"
+        skillGaps:
+          type: array
+          items:
+            $ref: "#/components/schemas/SkillGap"
+      required: [employeeId, careerPaths, courses, jobs, skillGaps]
+
+    CareerPathRecommendation:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        matchScore:
+          type: number
+          minimum: 0
+          maximum: 100
+        requiredSkills:
+          type: array
+          items:
+            type: string
+        timelineMonths:
+          type: integer
+      required: [title, description, matchScore, requiredSkills, timelineMonths]
+
+    CourseRecommendation:
+      type: object
+      properties:
+        courseId:
+          type: integer
+        title:
+          type: string
+        provider:
+          type: string
+        reason:
+          type: string
+        relevanceScore:
+          type: number
+        duration:
+          type: string
+        url:
+          type: string
+          nullable: true
+      required: [courseId, title, provider, reason, relevanceScore, duration]
+
+    JobRecommendation:
+      type: object
+      properties:
+        jobId:
+          type: integer
+        title:
+          type: string
+        department:
+          type: string
+        matchScore:
+          type: number
+        missingSkills:
+          type: array
+          items:
+            type: string
+      required: [jobId, title, department, matchScore, missingSkills]
+
+    SkillGap:
+      type: object
+      properties:
+        skillName:
+          type: string
+        category:
+          type: string
+        currentLevel:
+          type: integer
+          nullable: true
+        requiredLevel:
+          type: integer
+        importance:
+          type: string
+          enum: [low, medium, high, critical]
+      required: [skillName, category, requiredLevel, importance]
+
+    Course:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        provider:
+          type: string
+        category:
+          type: string
+        description:
+          type: string
+        duration:
+          type: string
+        difficulty:
+          type: string
+          enum: [beginner, intermediate, advanced]
+        skills:
+          type: array
+          items:
+            type: string
+        rating:
+          type: number
+          nullable: true
+        url:
+          type: string
+          nullable: true
+        isFree:
+          type: boolean
+      required: [id, title, provider, category, description, duration, difficulty, skills, isFree]
+
+    JobOpportunity:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        department:
+          type: string
+        level:
+          type: string
+          enum: [junior, mid, senior, lead, director]
+        description:
+          type: string
+        requiredSkills:
+          type: array
+          items:
+            type: string
+        preferredSkills:
+          type: array
+          items:
+            type: string
+        postedDate:
+          type: string
+          format: date-time
+        closingDate:
+          type: string
+          format: date-time
+          nullable: true
+        isActive:
+          type: boolean
+      required: [id, title, department, level, description, requiredSkills, preferredSkills, postedDate, isActive]
+
+    AnalyticsOverview:
+      type: object
+      properties:
+        totalEmployees:
+          type: integer
+        avgPerformanceScore:
+          type: number
+        totalSkillsTracked:
+          type: integer
+        openPositions:
+          type: integer
+        employeesWithGoals:
+          type: integer
+        topSkillCategories:
+          type: array
+          items:
+            $ref: "#/components/schemas/SkillCategoryCount"
+        performanceTrend:
+          type: array
+          items:
+            $ref: "#/components/schemas/PerformanceTrendPoint"
+        departmentDistribution:
+          type: array
+          items:
+            $ref: "#/components/schemas/DepartmentCount"
+      required: [totalEmployees, avgPerformanceScore, totalSkillsTracked, openPositions, employeesWithGoals, topSkillCategories, performanceTrend, departmentDistribution]
+
+    SkillCategoryCount:
+      type: object
+      properties:
+        category:
+          type: string
+        count:
+          type: integer
+      required: [category, count]
+
+    PerformanceTrendPoint:
+      type: object
+      properties:
+        month:
+          type: string
+        avgScore:
+          type: number
+      required: [month, avgScore]
+
+    DepartmentCount:
+      type: object
+      properties:
+        department:
+          type: string
+        count:
+          type: integer
+      required: [department, count]
+
+    SkillGapAnalytic:
+      type: object
+      properties:
+        skillName:
+          type: string
+        category:
+          type: string
+        employeesWithSkill:
+          type: integer
+        avgProficiency:
+          type: number
+        marketDemand:
+          type: integer
+        gapSeverity:
+          type: string
+          enum: [low, medium, high, critical]
+      required: [skillName, category, employeesWithSkill, avgProficiency, marketDemand, gapSeverity]
+
+    DepartmentBreakdown:
+      type: object
+      properties:
+        department:
+          type: string
+        employeeCount:
+          type: integer
+        avgPerformance:
+          type: number
+        topSkills:
+          type: array
+          items:
+            type: string
+        skillGaps:
+          type: integer
+      required: [department, employeeCount, avgPerformance, topSkills, skillGaps]
+
+    MarketTrend:
+      type: object
+      properties:
+        skillName:
+          type: string
+        category:
+          type: string
+        demandScore:
+          type: integer
+        growthRate:
+          type: number
+        avgSalaryImpact:
+          type: number
+        rank:
+          type: integer
+      required: [skillName, category, demandScore, growthRate, avgSalaryImpact, rank]
+
+    MarketComparison:
+      type: object
+      properties:
+        employeeId:
+          type: integer
+        employeeSkills:
+          type: array
+          items:
+            $ref: "#/components/schemas/EmployeeSkillMarket"
+        inDemandMissing:
+          type: array
+          items:
+            $ref: "#/components/schemas/MarketTrend"
+        marketFitScore:
+          type: number
+          minimum: 0
+          maximum: 100
+      required: [employeeId, employeeSkills, inDemandMissing, marketFitScore]
+
+    EmployeeSkillMarket:
+      type: object
+      properties:
+        skillName:
+          type: string
+        proficiency:
+          type: integer
+        marketDemand:
+          type: integer
+        isInDemand:
+          type: boolean
+      required: [skillName, proficiency, marketDemand, isInDemand]
